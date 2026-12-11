@@ -35,7 +35,7 @@ async function loadCatalog() {
     pal.appendChild(d);
   }
 }
-async function loadPlant() { plant = await api("GET", "/api/plant"); render(); }
+async function loadPlant() { plant = await api("GET", "/api/plant"); if (!drag) fitView(); render(); }
 async function poll() {
   try {
     state = await api("GET", "/api/state");
@@ -90,7 +90,17 @@ function statLine(c, st) {
 }
 
 // ---------- Interaktion ----------
-function svgPoint(e) { const r = $("canvas").getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+function svgPoint(e) {
+  const svg = $("canvas"), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse()); return { x: p.x, y: p.y };
+}
+// Zeichenfläche wächst mit der Anlage (viewBox), Ziehen bleibt über getScreenCTM korrekt
+function fitView() {
+  const svg = $("canvas"), r = svg.getBoundingClientRect();
+  const maxX = Math.max(0, ...plant.components.map(c => c.position.x + W + 40));
+  const maxY = Math.max(0, ...plant.components.map(c => c.position.y + H + 60));
+  svg.setAttribute("viewBox", `0 0 ${Math.max(r.width, maxX)} ${Math.max(r.height, maxY)}`);
+}
 let drag = null;
 function startDrag(e, c) {
   if (e.target.classList.contains("port")) return;
