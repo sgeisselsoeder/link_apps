@@ -119,22 +119,31 @@ def table(data: dict) -> str:
     return "\n".join(out)
 
 
-def per_channel_increment(data: dict, features: list[str] | None = None) -> dict[str, dict[str, float]]:
-    """Mittlerer Zusatzaufwand je Feature und Kanal (Server + Client), ohne Kern."""
-    res: dict[str, list[int]] = defaultdict(list)
-    touch: dict[str, list[int]] = defaultdict(list)
-    for feat, d in data["features"].items():
-        if features and feat not in features:
-            continue
-        for ch in ("rest", "mcp", "agent"):
+def per_channel_increment(data: dict) -> dict[str, dict[str, float]]:
+    """Mittlerer Zusatzaufwand je Feature und Kanal (Server + Client, ohne Kern).
+
+    Basis sind alle Features, die über mindestens einen Kanal angeboten werden – für alle
+    Kanäle dieselbe Menge. Für C wird zusätzlich der Wert *inklusive* des benötigten
+    MCP-Tools ausgewiesen, weil die Agenten die MCP-Tools ihrer App als Werkzeuge nutzen.
+    """
+    feats = {f: d for f, d in data["features"].items()
+             if any(k.split(":")[0] in ("rest", "mcp", "agent") for k in d)}
+    out: dict[str, dict[str, float]] = {}
+
+    def mean(xs: list[int]) -> float:
+        return round(sum(xs) / len(xs), 1) if xs else 0.0
+
+    for ch in ("rest", "mcp", "agent"):
+        locs, files = [], []
+        for d in feats.values():
             keys = [k for k in d if k.startswith(ch + ":")]
-            if not keys and ch != "agent":
-                continue
-            res[ch].append(sum(d[k]["loc"] for k in keys))
-            touch[ch].append(len({f for k in keys for f in d[k]["files"]}))
-    return {ch: {"mean_loc": round(sum(v) / len(v), 1) if v else 0.0,
-                 "mean_files": round(sum(touch[ch]) / len(touch[ch]), 2) if touch[ch] else 0.0,
-                 "features": len(v)} for ch, v in res.items()}
+            locs.append(sum(d[k]["loc"] for k in keys))
+            files.append(len({f for k in keys for f in d[k]["files"]}))
+        out[ch] = {"mean_loc": mean(locs), "mean_files": round(sum(files) / len(files), 2) if files else 0.0,
+                   "features": len(feats)}
+    dep = [sum(d[k]["loc"] for k in d if k.startswith("agent:") or k == "mcp:server") for d in feats.values()]
+    out["agent"]["mean_loc_incl_mcp_tool"] = mean(dep)
+    return out
 
 
 if __name__ == "__main__":

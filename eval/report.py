@@ -57,7 +57,9 @@ def render_report(summary: dict) -> str:
         L.append(f"| {NAMES[ch]} | {rate(fun)} | {rate(err)} | {f(fail, 1, ' %')} | {f(pct(lat, .5), 1, ' ms')} | "
                  f"{f(pct(lat, .95), 1, ' ms')} | {f(sum(r['llm_calls'] for r in rs) / len(rs) if rs else None)} | "
                  f"{f(sum(r['tokens'] for r in rs) / len(rs) if rs else None, 0)} | "
-                 f"{f(inc.get(ch, {}).get('mean_loc'))} | {infra.get(ch, {}).get('loc', '–')} |")
+                 f"{f(inc.get(ch, {}).get('mean_loc'))}"
+                 + (f" (inkl. MCP-Tool {f(inc[ch]['mean_loc_incl_mcp_tool'])})" if ch == "agent" and ch in inc else "")
+                 + f" | {infra.get(ch, {}).get('loc', '–')} |")
     L.append("")
 
     # -- Funktionalität -----------------------------------------------------------
@@ -122,10 +124,10 @@ def render_report(summary: dict) -> str:
              "(`python -m eval.effort`). *Server* = die App bietet das Feature an, *Client* = eine andere App nutzt es.\n")
     L.append(effort_mod.table(summary["effort"]))
     L.append("")
-    L.append("| Kanal | Ø Zusatz-LOC je Feature (Server + Client) | Ø berührte Dateien | Features |")
-    L.append("|---|---:|---:|---:|")
+    L.append("| Kanal | Ø Zusatz-LOC je Feature (Server + Client) | inkl. benötigtem MCP-Tool | Ø berührte Dateien | Features |")
+    L.append("|---|---:|---:|---:|---:|")
     for ch, v in inc.items():
-        L.append(f"| {NAMES[ch]} | {v['mean_loc']} | {v['mean_files']} | {v['features']} |")
+        L.append(f"| {NAMES[ch]} | {v['mean_loc']} | {v.get('mean_loc_incl_mcp_tool', '–')} | {v['mean_files']} | {v['features']} |")
     L.append("""
 Lesehilfe:
 - **C · Agent Server = 0** heißt nicht „gratis“: Die Agenten nutzen die MCP-Tools ihrer App als Werkzeuge.
