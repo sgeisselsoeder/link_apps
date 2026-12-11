@@ -5,3 +5,9 @@ ich möchte in diesem projekt drei kleine unabhängige demo apps haben, ansteuer
 Ich möchte in diesem Setup mit den drei apps dann drei arten der interoperabilität vergleichen. A: über REST schnittstellen. B: über MCP server. C: über agentensysteme, wobei jede app einen eigenen agenten erreichbar macht, den die anderen agenten ansprechen können.
 
 ich möchte hinsichtlich funktionalität, performance, fehlerrate und aufwand beim hinzufügen neuer feature vergleichen.
+
+
+in python und mit flask
+
+alle agenten greifen für das llm auf einen selbst gehosteten llm endpunkt zu. der endpunkt muss konfigurierbar sein. es ist ein openai compatibler endpunkt mit vllm und LiteLLM
+
