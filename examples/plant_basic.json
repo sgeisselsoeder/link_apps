@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "kind": "plant",
+  "name": "Demo-Linie",
+  "components": [
+    {"id": "source_1",   "type": "source",   "name": "Rohteile",     "params": {"rate_per_min": 6},                               "position": {"x": 60,  "y": 200}},
+    {"id": "conveyor_1", "type": "conveyor", "name": "Band 1",       "params": {"length_m": 5, "speed_m_s": 0.5, "capacity": 10}, "position": {"x": 200, "y": 200}},
+    {"id": "machine_1",  "type": "machine",  "name": "Fräse",        "params": {"cycle_time_s": 8, "mtbf_h": 0, "power_kw": 7.5}, "position": {"x": 340, "y": 200}},
+    {"id": "buffer_1",   "type": "buffer",   "name": "Zwischenlager","params": {"capacity": 20},                                  "position": {"x": 480, "y": 200}},
+    {"id": "machine_2",  "type": "machine",  "name": "Bohrer",       "params": {"cycle_time_s": 9, "mtbf_h": 0, "power_kw": 4.0}, "position": {"x": 620, "y": 200}},
+    {"id": "conveyor_2", "type": "conveyor", "name": "Band 2",       "params": {"length_m": 4, "speed_m_s": 0.5, "capacity": 8},  "position": {"x": 760, "y": 200}},
+    {"id": "sink_1",     "type": "sink",     "name": "Fertigteile",  "params": {},                                                "position": {"x": 900, "y": 200}}
+  ],
+  "connections": [
+    {"source": "source_1",   "target": "conveyor_1"},
+    {"source": "conveyor_1", "target": "machine_1"},
+    {"source": "machine_1",  "target": "buffer_1"},
+    {"source": "buffer_1",   "target": "machine_2"},
+    {"source": "machine_2",  "target": "conveyor_2"},
+    {"source": "conveyor_2", "target": "sink_1"}
+  ]
+}

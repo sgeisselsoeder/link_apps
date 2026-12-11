@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>SIMOS – Bedienung</title>
+<link rel="stylesheet" href="/common/base.css">
+<style>
+  .layout { display: grid; grid-template-columns: 1fr 380px; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  .chbar { display: flex; align-items: center; gap: 12px; }
+  .chbar .seg button { padding: 8px 14px; font-weight: 600; }
+  td .row { gap: 4px; } td button { padding: 3px 8px; font-size: 12px; }
+  .bar { height: 6px; background: #e4e8ec; border-radius: 3px; width: 70px; display: inline-block; vertical-align: middle; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+  .stat b { font-size: 18px; display: block; font-variant-numeric: tabular-nums; }
+  .chat { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow: auto; }
+  .msg { padding: 6px 9px; border-radius: 8px; white-space: pre-wrap; font-size: 13px; }
+  .msg.me { background: var(--accent-soft); align-self: flex-end; max-width: 85%; }
+  .msg.bot { background: #f0f2f4; max-width: 95%; }
+  .msg .meta { color: var(--muted); font-size: 11px; margin-top: 4px; }
+  #estop { font-size: 16px; padding: 10px 18px; font-weight: 700; letter-spacing: .05em; }
+</style>
+</head>
+<body>
+<header class="app">
+  <h1>SIMOS <small>Bedienung &amp; Eingriff</small></h1>
+  <div class="chbar">
+    <span style="color:#9fb0c0">Eingriffskanal</span>
+    <div class="seg" id="channelSeg">
+      <button data-ch="rest" class="on">A · REST</button><button data-ch="mcp">B · MCP</button><button data-ch="agent">C · Agent</button>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <div class="kpi"><b id="kTime">–</b><span>Simulationszeit</span></div>
+  <div class="kpi"><b id="kProd">–</b><span>produziert</span></div>
+  <div class="kpi"><b id="kTp">–</b><span>Teile/h</span></div>
+  <div class="kpi"><b id="kRun">–</b><span>Simulation</span></div>
+  <button class="danger" id="estop">NOT-HALT</button>
+</header>
+<main class="layout">
+  <section class="col">
+    <div class="panel">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Anlage <span id="plantName" class="muted" style="text-transform:none"></span></h2>
+        <div class="row">
+          <button onclick="op('sim_control',{action:'start'})">▶ Start</button>
+          <button onclick="op('sim_control',{action:'stop'})">❚❚ Stopp</button>
+          <button onclick="op('sim_control',{action:'step',seconds:600})">+10 min</button>
+          <span class="muted" id="monitorInfo">Monitoring: REST, 1 s</span>
+        </div>
+      </div>
+      <table style="margin-top:8px">
+        <thead><tr><th>Komponente</th><th>Zustand</th><th>Queue</th><th>Bearbeitet</th><th>Auslastung</th><th>Temp.</th><th>Eingriff</th></tr></thead>
+        <tbody id="comps"></tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <h2>Parameter ändern</h2>
+      <div class="row">
+        <select id="pComp"></select><select id="pParam"></select>
+        <input id="pValue" type="number" step="any" style="width:100px">
+        <button class="primary" id="pSet">Setzen</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Asset-Prüfung in SIPROMS</h2>
+      <div class="row">
+        <select id="aId"></select>
+        <label>Dauer <input id="aDur" type="number" value="1200" style="width:80px"> s</label>
+        <label>Last <input id="aLoad" type="number" step="0.1" value="1.4" style="width:70px"></label>
+        <button class="primary" id="aRun">Prüfen</button>
+      </div>
+      <div id="aResult" style="margin-top:8px"></div>
+    </div>
+  </section>
+  <section class="col">
+    <div class="panel">
+      <h2>Kanalvergleich (diese Sitzung)</h2>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="panel"><h2>Journal</h2><div class="log" id="journal"></div></div>
+    <div class="panel">
+      <h2>Agent (Freitext)</h2>
+      <div class="chat" id="chat"></div>
+      <div class="row" style="margin-top:8px">
+        <input id="chatIn" style="flex:1" placeholder="z. B. Wie hoch ist der Durchsatz? Stoppe machine_2.">
+        <button class="primary" id="chatSend">Senden</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

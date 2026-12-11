@@ -11,3 +11,5 @@ in python und mit flask
 
 alle agenten greifen für das llm auf einen selbst gehosteten llm endpunkt zu. der endpunkt muss konfigurierbar sein. es ist ein openai compatibler endpunkt mit vllm und LiteLLM
 
+
+du commitest nie selbst, das ist immer Aufgabe des users

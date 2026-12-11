@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>SIPROMS – Asset-Simulation</title>
+<link rel="stylesheet" href="/common/base.css">
+<style>
+  .layout { display: grid; grid-template-columns: 260px 1fr 330px; gap: 12px; }
+  .asset { padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 6px; cursor: pointer; }
+  .asset.sel { border-color: var(--accent); background: var(--accent-soft); }
+  .asset small { display: block; color: var(--muted); }
+  .center { display: flex; flex-direction: column; gap: 12px; }
+  canvas { width: 100%; height: 340px; display: block; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; }
+  .legend label { display: flex; gap: 4px; align-items: center; cursor: pointer; }
+  .legend i { width: 14px; height: 3px; display: inline-block; }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-variant-numeric: tabular-nums; }
+  .kv span:nth-child(odd) { color: var(--muted); }
+  .verdict { padding: 8px 10px; border-radius: 6px; margin-top: 8px; }
+  .verdict.ok { background: #e8f5e9; } .verdict.bad { background: #ffebee; color: var(--bad); }
+</style>
+</head>
+<body>
+<header class="app">
+  <h1>SIPROMS <small>physikalische Asset-Simulation</small></h1>
+  <div class="spacer"></div>
+  <span class="muted" id="peerInfo" style="color:#9fb0c0"></span>
+</header>
+<main class="layout">
+  <section class="panel">
+    <h2>Assets</h2>
+    <div id="assets"></div>
+    <h2 style="margin-top:16px">Neues Asset</h2>
+    <div class="row"><select id="newType"></select><input id="newName" placeholder="Name" style="width:100%"></div>
+    <button class="primary" id="btnCreate" style="margin-top:8px;width:100%">Anlegen</button>
+  </section>
+
+  <section class="center">
+    <div class="panel">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="simTitle" style="margin:0">Simulation</h2>
+        <div class="row">
+          <label>Dauer <input id="duration" type="number" value="1200" style="width:80px"> s</label>
+          <span id="inputFields" class="row"></span>
+          <button class="primary" id="btnSim">Simulieren</button>
+        </div>
+      </div>
+      <p class="muted" style="margin:6px 0">Eingänge als Faktor (1.0 = Nennwert) oder als Profil <span class="mono">0:1.0, 300:1.5</span> (Zeit:Wert).</p>
+      <canvas id="chart" width="1200" height="340"></canvas>
+      <div class="legend" id="legend"></div>
+      <div id="summary"></div>
+    </div>
+  </section>
+
+  <section class="center">
+    <div class="panel"><h2>Parameter</h2><div id="params"></div>
+      <button id="btnSave" style="margin-top:8px">Parameter speichern</button></div>
+    <div class="panel"><h2>Nennarbeitspunkt → SISIT</h2><div id="op" class="kv"></div>
+      <pre id="iface" class="mono" style="white-space:pre-wrap;margin:8px 0 0"></pre></div>
+    <div class="panel">
+      <h2>In SISIT einbinden</h2>
+      <div class="seg" id="channelSeg">
+        <button data-ch="rest" class="on">A · REST</button><button data-ch="mcp">B · MCP</button><button data-ch="agent">C · Agent</button>
+      </div>
+      <label class="field" style="margin-top:8px"><span>Komponenten-ID</span><input id="pubId" placeholder="automatisch"></label>
+      <label class="field"><span>Zufluss von</span><select id="pubFrom"><option value="">–</option></select></label>
+      <label class="field"><span>Abfluss nach</span><select id="pubTo"><option value="">–</option></select></label>
+      <div class="row" style="margin-top:8px"><button class="primary" id="btnPublish">Übertragen</button>
+        <button id="btnDownload">JSON herunterladen</button></div>
+      <div id="pubResult" class="log" style="margin-top:8px"></div>
+    </div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
